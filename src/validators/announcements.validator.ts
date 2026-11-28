@@ -21,7 +21,9 @@ export const updateAnnouncementSchema = createAnnouncementSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
-  });
+  }).openapi({ minProperties: 1 });
+
+
 
 export type CreateAnnouncementBody = z.infer<typeof createAnnouncementSchema>;
 export type UpdateAnnouncementBody = z.infer<typeof updateAnnouncementSchema>;

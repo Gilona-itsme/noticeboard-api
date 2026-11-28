@@ -82,8 +82,9 @@ registry.registerPath({
   security,
   request: {
     params: idParamsSchema,
-    body: { content: jsonContent(createAnnouncementSchema.partial()) },
+    body: { content: jsonContent(updateAnnouncementSchema) },
   },
+  
   responses: {
     200: { description: 'Updated', content: jsonContent(announcementSchema) },
     400: { description: 'Validation error / empty body', content: jsonContent(errorSchema) },
