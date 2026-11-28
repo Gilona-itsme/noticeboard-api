@@ -35,11 +35,11 @@ REST API для дошки оголошень: реєстрація, JWT-авт�
 Потрібно мати встановленими **Node.js 22+** і **Docker**.
 
 ```bash
-git clone https://github.com/<your-username>/noticeboard-api.git
+git clone https://github.com/Gilona-itsme/noticeboard-api.git
 cd noticeboard-api
 npm install
 cp .env.example .env              # заповніть JWT_SECRET
-docker compose up -d              # PostgreSQL на порту 5433
+docker compose up -d              # PostgreSQL на порту 5432
 npx prisma migrate dev            # створить таблиці
 npx prisma generate               # згенерує Prisma Client
 npm run dev
@@ -50,7 +50,7 @@ API: `http://localhost:3000`, документація: `http://localhost:3000/a
 ### Змінні середовища
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5433/noticeboard"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/noticeboard"
 JWT_SECRET=your_secret_key_here
 PORT=3000
 ```
@@ -219,11 +219,11 @@ A REST API for a classifieds board: user registration, JWT authentication with r
 You'll need **Node.js 22+** and **Docker** installed.
 
 ```bash
-git clone https://github.com/<your-username>/noticeboard-api.git
+git clone https://github.com/Gilona-itsme/noticeboard-api.git
 cd noticeboard-api
 npm install
 cp .env.example .env              # set JWT_SECRET
-docker compose up -d              # PostgreSQL on port 5433
+docker compose up -d              # PostgreSQL on port 5432
 npx prisma migrate dev            # creates the tables
 npx prisma generate               # generates Prisma Client
 npm run dev
@@ -234,7 +234,7 @@ API: `http://localhost:3000`, docs: `http://localhost:3000/api-docs`
 ### Environment variables
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5433/noticeboard"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/noticeboard"
 JWT_SECRET=your_secret_key_here
 PORT=3000
 ```
