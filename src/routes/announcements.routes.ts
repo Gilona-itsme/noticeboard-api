@@ -56,6 +56,7 @@ registry.registerPath({
   request: { params: idParamsSchema },
   responses: {
     200: { description: 'Announcement', content: jsonContent(announcementSchema) },
+    400: { description: 'Invalid id', content: jsonContent(errorSchema) },
     404: { description: 'Not found', content: jsonContent(errorSchema) },
   },
 });
@@ -69,7 +70,7 @@ registry.registerPath({
   request: { body: { content: jsonContent(createAnnouncementSchema) } },
   responses: {
     201: { description: 'Created', content: jsonContent(announcementSchema) },
-    400: { description: 'Validation error', content: jsonContent(errorSchema) },
+    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
   },
 });
@@ -87,7 +88,7 @@ registry.registerPath({
   
   responses: {
     200: { description: 'Updated', content: jsonContent(announcementSchema) },
-    400: { description: 'Validation error / empty body', content: jsonContent(errorSchema) },
+    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
     403: { description: 'Access denied', content: jsonContent(errorSchema) },
     404: { description: 'Not found', content: jsonContent(errorSchema) },
@@ -103,6 +104,7 @@ registry.registerPath({
   request: { params: idParamsSchema },
   responses: {
     204: { description: 'Deleted' },
+    400: { description: 'Invalid id', content: jsonContent(errorSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
     403: { description: 'Access denied', content: jsonContent(errorSchema) },
     404: { description: 'Not found', content: jsonContent(errorSchema) },

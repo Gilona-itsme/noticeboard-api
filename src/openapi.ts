@@ -6,6 +6,7 @@ import {
 import { z } from "zod";
 
 extendZodWithOpenApi(z);
+export { z };
 
 export const registry = new OpenAPIRegistry();
 

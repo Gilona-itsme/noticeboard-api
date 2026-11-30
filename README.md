@@ -53,6 +53,7 @@ API: `http://localhost:3000`, документація: `http://localhost:3000/a
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/noticeboard"
 JWT_SECRET=your_secret_key_here
 PORT=3000
+> Якщо порт 5432 зайнятий іншим PostgreSQL, додайте в `.env` `DB_PORT=5433` і змініть порт у `DATABASE_URL` на 5433.
 ```
 
 Згенерувати `JWT_SECRET`:
@@ -237,6 +238,7 @@ API: `http://localhost:3000`, docs: `http://localhost:3000/api-docs`
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/noticeboard"
 JWT_SECRET=your_secret_key_here
 PORT=3000
+> If port 5432 is already taken by another PostgreSQL, add `DB_PORT=5433` to `.env` and change the port in `DATABASE_URL` to 5433.
 ```
 
 Generate a `JWT_SECRET`:

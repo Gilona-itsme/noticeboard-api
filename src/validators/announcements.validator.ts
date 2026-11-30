@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../openapi.ts'; 
 import { Category } from '../../generated/prisma/client.ts';
 import { publicUserSchema } from './auth.validator.ts';
 

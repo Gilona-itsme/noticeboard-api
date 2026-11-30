@@ -24,7 +24,7 @@ registry.registerPath({
   request: { body: { content: jsonContent(registerSchema) } },
   responses: {
     201: { description: 'User created', content: jsonContent(authResponseSchema) },
-    400: { description: 'Validation error', content: jsonContent(errorSchema) },
+    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     409: { description: 'Username or email already taken', content: jsonContent(errorSchema) },
   },
 });
@@ -37,8 +37,9 @@ registry.registerPath({
   request: { body: { content: jsonContent(loginSchema) } },
   responses: {
     200: { description: 'Successful login', content: jsonContent(authResponseSchema) },
+    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     401: { description: 'Invalid credentials', content: jsonContent(errorSchema) },
-  },
+      },
 });
 
 registry.registerPath({
@@ -49,8 +50,9 @@ registry.registerPath({
   request: { body: { content: jsonContent(refreshSchema) } },
   responses: {
     200: { description: 'New token pair', content: jsonContent(tokensSchema) },
-    401: { description: 'Invalid refresh token', content: jsonContent(errorSchema) },
-  },
+    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
+    401: { description: 'Refresh token invalid, expired or revoked', content: jsonContent(errorSchema) },
+      },
 });
 
 registry.registerPath({
@@ -74,6 +76,7 @@ registry.registerPath({
   responses: {
     200: { description: 'Profile', content: jsonContent(meResponseSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
+    404: { description: 'User not found', content: jsonContent(errorSchema) },
   },
 });
 

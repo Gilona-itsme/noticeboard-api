@@ -1,12 +1,13 @@
-/*
-  Warnings:
-
-  - Changed the type of `category` on the `Announcement` table. No cast exists, the column would be dropped and recreated, which cannot be done if there is data, since the column is required.
-
-*/
 -- CreateEnum
 CREATE TYPE "Category" AS ENUM ('sale', 'service', 'job', 'other');
 
--- AlterTable
-ALTER TABLE "Announcement" DROP COLUMN "category",
-ADD COLUMN     "category" "Category" NOT NULL;
+-- AlterTable: convert TEXT → enum while saving the available values.
+-- Values that are not in the enum are translated into 'other' so that migration does not fall.
+ALTER TABLE "Announcement"
+  ALTER COLUMN "category" TYPE "Category"
+  USING (
+    CASE
+      WHEN "category" IN ('sale', 'service', 'job', 'other') THEN "category"
+      ELSE 'other'
+    END
+  )::"Category";

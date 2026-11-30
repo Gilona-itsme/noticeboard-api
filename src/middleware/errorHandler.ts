@@ -9,14 +9,13 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
   
   const prismaErrorMap: Record<string, { status: number; message: string }> = {
     P2025: { status: 404, message: 'No entry found' },
-    P2003: { status: 400, message: "Linked record does not exist" },
-    P2002: { status: 400, message: 'Record with such data already exists' },
-    P2026: { status: 400, message: 'Unique constraint violation' },
-    P2014: { status: 400, message: "Error linking records" },
+    P2002: { status: 409, message: 'Record with such data already exists' },
+    P2003: { status: 400, message: 'Linked record does not exist' },
+    P2014: { status: 400, message: 'Error linking records' },
     P2009: { status: 400, message: 'Data validation error' },
   }
 
-  if ('code' in error && typeof error.code === 'string') {
+  if (typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string') {
     const mappedError = prismaErrorMap[error.code]
     if (mappedError) {
       const { status, message } = mappedError
@@ -27,7 +26,7 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
     }
   }
 
-  if (error instanceof SyntaxError && 'status' in error && (error as any).status === 400 && 'body' in error) {
+  if (error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed') {
     return res.status(400).json({
       message: 'Invalid JSON in request body',
     })
