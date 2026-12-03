@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import errorHandler from './src/middleware/errorHandler.ts';
 import notFoundHandler from './src/middleware/notFoundHandler.ts';
@@ -10,13 +11,18 @@ import logger, { httpLogger } from './src/logger.ts';
 
 const app = express();
 
-app.use(express.json());
 app.use(httpLogger);
-app.use('/auth', authRoutes);
-app.use('/announcements', announcementsRoutes);
 
 const openApiDocument = generateOpenApiDocument();
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+app.use(helmet());
+
+app.use(express.json());
+
+app.use('/auth', authRoutes);
+app.use('/announcements', announcementsRoutes);
+
 
 app.use(notFoundHandler);
 app.use(errorHandler);

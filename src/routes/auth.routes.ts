@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authLimiter } from '../middleware/rateLimiter.ts';
 import { validateBody } from '../middleware/validate.ts';
 import authenticate from '../middleware/authenticate.ts';
 import { registerSchema, loginSchema, refreshSchema, authResponseSchema, tokensSchema, meResponseSchema } from '../validators/auth.validator.ts';
@@ -7,6 +8,7 @@ import { errorSchema } from '../validators/common.validator.ts';
 import { registry, bearerAuth, jsonContent } from '../openapi.ts';
 
 const router = Router();
+router.use(authLimiter);
 const security = [{ [bearerAuth.name]: [] }];
 
 
