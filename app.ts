@@ -20,8 +20,5 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-const PORT = Number(process.env.PORT) || 3000;
+export default app;
 
-app.listen(PORT, () => {
-  console.log(`Server is running: http://localhost:${PORT}  |  docs: http://localhost:${PORT}/api-docs`);
-});
