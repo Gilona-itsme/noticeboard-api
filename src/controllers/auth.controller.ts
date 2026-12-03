@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import  prisma  from '../../prisma/client.ts';
 import { verifyToken, createAccessToken, createRefreshToken } from '../utils/jwt.ts';
 import type { RegisterBody, LoginBody, RefreshBody } from '../validators/auth.validator.ts';
+import logger from '../logger.ts';
 
 const SALT_ROUNDS = 10;
 
@@ -40,6 +41,9 @@ export const register = async (req: Request<{}, {}, RegisterBody>, res: Response
       token: refreshToken,
     },
   });
+
+  logger.info({ userId: user.id }, 'User registered')
+
   res.status(201).json({ user, accessToken, refreshToken });
 };
 
@@ -50,6 +54,7 @@ export const login = async (req: Request<{}, {}, LoginBody>, res: Response) => {
   const isValid = user ? await bcrypt.compare(password, user.password) : false;
 
   if (!user || !isValid) {
+    logger.warn({ username }, 'Failed login attempt')
     res.status(401).json({ message: 'Invalid credentials' });
     return;
   }
@@ -69,6 +74,8 @@ export const login = async (req: Request<{}, {}, LoginBody>, res: Response) => {
       token: refreshToken,
     },
   });
+
+  logger.info({ userId: user.id }, 'User logged in')
 
   res.status(200).json({
     user: { id: user.id, username: user.username, email: user.email, name: user.name },
@@ -90,6 +97,8 @@ export const refresh = async (req: Request<{}, {}, RefreshBody>, res: Response) 
     where: { token: oldRefreshToken },
   });
   if (!stored) {
+    logger.warn('Refresh attempt with revoked or unknown token');
+
     res.status(401).json({ message: 'Invalid refresh token' });
     return;
   }
@@ -107,11 +116,16 @@ export const refresh = async (req: Request<{}, {}, RefreshBody>, res: Response) 
     }),
   ]);
 
+  logger.debug({ userId: stored.userId }, 'Tokens refreshed');
+
   res.status(200).json({ accessToken, refreshToken });
 };
 
 export const logout = async (req: Request, res: Response) => {
   await prisma.refreshToken.deleteMany({ where: { userId: req.user!.sub } });
+
+  logger.info({ userId: req.user!.sub }, 'User logged out');
+
   res.status(204).end();
 };
 

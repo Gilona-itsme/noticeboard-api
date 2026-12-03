@@ -6,6 +6,7 @@ import type {
   CreateAnnouncementBody,
   UpdateAnnouncementBody,
 } from '../validators/announcements.validator.ts';
+import logger from '../logger.ts';
 
 const PER_PAGE = 10;
 
@@ -66,11 +67,14 @@ export const getAnnouncementById = async(
 
 export const createAnnouncement = async(req: Request, res: Response) => {
   const body = req.body as CreateAnnouncementBody;
+  const userId = req.user!.sub;
 
   const announcement = await prisma.announcement.create({
-    data: { ...body, userId: req.user!.sub },
+    data: { ...body, userId },
     include: includeAuthor,
   });
+
+  logger.info({ announcementId: announcement.id, userId }, 'Announcement created');
 
   res.status(201).json(announcement);
 }
@@ -81,13 +85,18 @@ export const updateAnnouncement = async (
 ) =>{
   const { id } = res.locals.params;
   const body = req.body as UpdateAnnouncementBody;
+  const userId = req.user!.sub;
 
   const announcement = await prisma.announcement.findUnique({ where: { id } });
   if (!announcement) {
+    logger.warn({ announcementId: id, userId }, 'Attempt to update non-existent announcement');
+
     res.status(404).json({ message: 'Announcement not found' });
     return;
   }
-  if (announcement.userId !== req.user!.sub) {
+  if (announcement.userId !== userId) {
+    logger.warn({ announcementId: id, userId }, 'Attempt to update foreign announcement');
+
     res.status(403).json({ message: 'Access denied' });
     return;
   }
@@ -98,6 +107,8 @@ export const updateAnnouncement = async (
     include: includeAuthor,
   });
 
+  logger.info({ announcementId: id, userId }, 'Announcement updated');
+
   res.status(200).json(updated);
 }
 
@@ -106,17 +117,21 @@ export const deleteAnnouncement = async (
   res: Response<unknown, { params: IdParams }>,
 ) => {
   const { id } = res.locals.params;
+   const userId = req.user!.sub;
 
   const announcement = await prisma.announcement.findUnique({ where: { id } });
   if (!announcement) {
+    logger.warn({ announcementId: id, userId }, 'Attempt to delete non-existent announcement');
     res.status(404).json({ message: 'Announcement not found' });
     return;
   }
-  if (announcement.userId !== req.user!.sub) {
+  if (announcement.userId !== userId) {
+    logger.warn({ announcementId: id, userId }, 'Attempt to delete foreign announcement');
     res.status(403).json({ message: 'Access denied' });
     return;
   }
 
   await prisma.announcement.delete({ where: { id } });
+  logger.info({ announcementId: id, userId }, 'Announcement deleted');
   res.status(204).end();
 }

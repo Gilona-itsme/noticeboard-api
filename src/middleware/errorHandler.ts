@@ -1,6 +1,7 @@
 
 import { type Request, type Response, type NextFunction } from "express";
 
+
 const errorHandler = (error: Error, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     next(error);
@@ -32,7 +33,7 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
     })
   }
 
-  console.error('Error:', error)
+  logger.error('Error:', error)
 
   res.status(500).json({
     message: 'Internal server error',
