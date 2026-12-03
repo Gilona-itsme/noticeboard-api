@@ -1,6 +1,6 @@
 
 import { type Request, type Response, type NextFunction } from "express";
-
+import logger from '../logger.ts';
 
 const errorHandler = (error: Error, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
@@ -33,7 +33,7 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
     })
   }
 
-  logger.error('Error:', error)
+    logger.error({ err: error }, 'Unhandled error');
 
   res.status(500).json({
     message: 'Internal server error',
