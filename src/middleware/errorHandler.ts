@@ -33,7 +33,12 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
     })
   }
 
-    logger.error({ err: error }, 'Unhandled error');
+  if ('status' in error && typeof error.status === 'number' && error.status < 500) {
+  return res.status(error.status).json({ message: error.message });
+}
+
+
+  logger.error({ err: error }, 'Unhandled error');
 
   res.status(500).json({
     message: 'Internal server error',
