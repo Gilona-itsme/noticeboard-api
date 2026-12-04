@@ -32,7 +32,7 @@ const errorHandler = (error: Error, _req: Request, res: Response, next: NextFunc
   }
 
   if (error instanceof multer.MulterError) {
-    res.status(400).json({
+    res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({
       message: multerMessages[error.code] ?? error.message,
       code: error.code,
     });

@@ -19,11 +19,21 @@ export const createAnnouncementSchema = z.object({
 
 export const updateAnnouncementSchema = createAnnouncementSchema.partial();
 
+const imageField = z
+  .string()
+  .optional()
+  .openapi({ type: 'string', format: 'binary', description: 'JPEG / PNG / WebP, up to 5 MB' });
 
+export const createAnnouncementFormSchema = createAnnouncementSchema.extend({
+  image: imageField,
+});
+
+export const updateAnnouncementFormSchema = updateAnnouncementSchema.extend({
+  image: imageField,
+});
 
 export type CreateAnnouncementBody = z.infer<typeof createAnnouncementSchema>;
 export type UpdateAnnouncementBody = z.infer<typeof updateAnnouncementSchema>;
-
 
 export const announcementSchema = z.object({
   id: z.number(),

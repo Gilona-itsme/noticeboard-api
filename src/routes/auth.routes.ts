@@ -18,6 +18,13 @@ router.post('/refresh', validateBody(refreshSchema), refresh);
 router.post('/logout', authenticate, logout);
 router.get('/me', authenticate, me);
 
+const tooManyRequests = {
+  429: {
+    description: 'Too many requests, please try again later (max 10 requests per 15 minutes per IP)',
+    content: jsonContent(errorSchema),
+  },
+}
+
 registry.registerPath({
   method: 'post',
   path: '/auth/register',
@@ -28,7 +35,9 @@ registry.registerPath({
     201: { description: 'User created', content: jsonContent(authResponseSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     409: { description: 'Username or email already taken', content: jsonContent(errorSchema) },
+    ...tooManyRequests,
   },
+    
 });
 
 registry.registerPath({
@@ -41,7 +50,9 @@ registry.registerPath({
     200: { description: 'Successful login', content: jsonContent(authResponseSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     401: { description: 'Invalid credentials', content: jsonContent(errorSchema) },
+    ...tooManyRequests,
       },
+    
 });
 
 registry.registerPath({
@@ -54,7 +65,9 @@ registry.registerPath({
     200: { description: 'New token pair', content: jsonContent(tokensSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
     401: { description: 'Refresh token invalid, expired or revoked', content: jsonContent(errorSchema) },
+    ...tooManyRequests,
       },
+    
 });
 
 registry.registerPath({
@@ -66,6 +79,7 @@ registry.registerPath({
   responses: {
     204: { description: 'Refresh token invalidated' },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
+    ...tooManyRequests,
   },
 });
 
@@ -79,6 +93,7 @@ registry.registerPath({
     200: { description: 'Profile', content: jsonContent(meResponseSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
     404: { description: 'User not found', content: jsonContent(errorSchema) },
+    ...tooManyRequests,
   },
 });
 

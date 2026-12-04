@@ -6,6 +6,8 @@ import {
   listQuerySchema,
   createAnnouncementSchema,
   updateAnnouncementSchema,
+  createAnnouncementFormSchema,
+  updateAnnouncementFormSchema,
   announcementSchema,
   announcementListSchema 
 } from '../validators/announcements.validator.ts';
@@ -69,11 +71,19 @@ registry.registerPath({
   tags: ['Announcements'],
   summary: 'Create announcement',
   security,
-  request: { body: { content: jsonContent(createAnnouncementSchema) } },
+  request: { 
+  body: {
+      required: true,
+      content: {
+        'multipart/form-data': { schema: createAnnouncementFormSchema },
+        'application/json': { schema: createAnnouncementSchema },
+      }
+  }},
   responses: {
     201: { description: 'Created', content: jsonContent(announcementSchema) },
-    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
-    401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
+    400: { description: 'Validation error, invalid JSON, wrong file type or file too large', content: jsonContent(errorSchema) },
+    401: { description: 'Not authenticated', content: jsonContent(errorSchema)},
+    413: { description: 'File is too large. Maximum size is 5 MB', content: jsonContent(errorSchema) },
   },
 });
 
@@ -85,15 +95,22 @@ registry.registerPath({
   security,
   request: {
     params: idParamsSchema,
-    body: { content: jsonContent(updateAnnouncementSchema) },
+     body: {
+      required: true,
+      content: {
+        'multipart/form-data': { schema: updateAnnouncementFormSchema },
+        'application/json': { schema: updateAnnouncementSchema },
+      },
+    },
   },
   
   responses: {
     200: { description: 'Updated', content: jsonContent(announcementSchema) },
-    400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
+    400: { description: 'Empty body, validation error, wrong file type or file too large', content: jsonContent(errorSchema) },
     401: { description: 'Not authenticated', content: jsonContent(errorSchema) },
     403: { description: 'Access denied', content: jsonContent(errorSchema) },
     404: { description: 'Not found', content: jsonContent(errorSchema) },
+    413: { description: 'File is too large. Maximum size is 5 MB', content: jsonContent(errorSchema) },
   },
 });
 
