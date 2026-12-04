@@ -39,6 +39,7 @@ model Announcement {
   title       String
   description String
   price       Float
+  imageUrl    String?
   category    Category
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

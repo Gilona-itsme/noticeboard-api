@@ -1,0 +1,214 @@
+### =========================================================
+### Фото оголошень (multipart/form-data) — REST Client
+### Запускайте згори вниз. Після кожного запиту
+### перевіряйте, що папка uploads/ порожня (крім .gitkeep).
+### =========================================================
+
+@baseUrl = http://localhost:3000
+
+### 0а. Автор → 201
+# @name author
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "photo_author_{{$randomInt 10000 99999}}",
+  "email": "photo_author_{{$randomInt 10000 99999}}@example.com",
+  "password": "secret123",
+  "name": "Автор фото"
+}
+
+### 0б. Чужий користувач → 201
+# @name stranger
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "photo_stranger_{{$randomInt 10000 99999}}",
+  "email": "photo_stranger_{{$randomInt 10000 99999}}@example.com",
+  "password": "secret123",
+  "name": "Чужий"
+}
+
+### 1. Створення З ФОТО → 201, imageUrl = https://res.cloudinary.com/...
+# @name withPhoto
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="title"
+
+Продам велосипед
+--B
+Content-Disposition: form-data; name="description"
+
+Trek у відмінному стані, розмір рами L, колеса 29 дюймів
+--B
+Content-Disposition: form-data; name="price"
+
+8500
+--B
+Content-Disposition: form-data; name="category"
+
+sale
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 2. Створення БЕЗ ФОТО (multipart) → 201, imageUrl = null
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="title"
+
+Продам самокат
+--B
+Content-Disposition: form-data; name="description"
+
+Електросамокат, пробіг 300 км, зарядка в комплекті
+--B
+Content-Disposition: form-data; name="price"
+
+6000
+--B
+Content-Disposition: form-data; name="category"
+
+sale
+--B--
+
+### 3. Створення JSON (як раніше) → 201, imageUrl = null
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Продам шолом",
+  "description": "Велосипедний шолом, розмір M, без пошкоджень",
+  "price": 900,
+  "category": "sale"
+}
+
+### 4. PATCH ЛИШЕ ФОТО → 200, imageUrl оновився, решта полів без змін
+PATCH {{baseUrl}}/announcements/{{withPhoto.response.body.id}}
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 5. PATCH поле + фото → 200, price = 7500 (числом!)
+PATCH {{baseUrl}}/announcements/{{withPhoto.response.body.id}}
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="price"
+
+7500
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 6. PATCH ЧУЖОГО з фото → 403 Access denied; uploads/ порожня, у Cloudinary нічого нового
+PATCH {{baseUrl}}/announcements/{{withPhoto.response.body.id}}
+Authorization: Bearer {{stranger.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 7. PATCH неіснуючого з фото → 404; uploads/ порожня
+PATCH {{baseUrl}}/announcements/999999
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 8. PATCH порожній multipart → 400 At least one field or image must be provided
+PATCH {{baseUrl}}/announcements/{{withPhoto.response.body.id}}
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B--
+
+### 9. Невірний тип файлу → 400 Only JPEG, PNG and WebP images are allowed
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="title"
+
+Невірний файл
+--B
+Content-Disposition: form-data; name="description"
+
+Спроба завантажити текстовий файл замість фото
+--B
+Content-Disposition: form-data; name="price"
+
+100
+--B
+Content-Disposition: form-data; name="category"
+
+other
+--B
+Content-Disposition: form-data; name="image"; filename="note.txt"
+Content-Type: text/plain
+
+< ./fixtures/note.txt
+--B--
+
+### 10. Невалідні поля з фото → 400 Validation failed; uploads/ порожня
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="title"
+
+Ой
+--B
+Content-Disposition: form-data; name="price"
+
+-5
+--B
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--
+
+### 11. Неправильна назва поля файлу → 400 Unexpected file field. Use "image"
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{author.response.body.accessToken}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="photo"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./fixtures/bike.jpg
+--B--

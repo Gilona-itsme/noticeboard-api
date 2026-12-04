@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import fs from 'node:fs/promises';
 import type { Request, Response, NextFunction } from 'express';
 
 const formatError = (error: z.ZodError) => {
@@ -8,9 +9,10 @@ const formatError = (error: z.ZodError) => {
 
 export const validateBody =
   <T extends z.ZodType>(schema: T) =>
-  (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.body ?? {});
     if (!result.success) {
+      if (req.file) await fs.unlink(req.file.path).catch(() => {});
       res.status(400).json({ message: 'Validation failed', details: formatError(result.error) });
       return;
     }

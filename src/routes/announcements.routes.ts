@@ -17,6 +17,7 @@ import {
   deleteAnnouncement,
 } from '../controllers/announcements.controller.ts';
 import { registry, bearerAuth, jsonContent } from '../openapi.ts';
+import {upload} from "../middleware/upload.ts"
 
 
 const router = Router();
@@ -25,10 +26,11 @@ const security = [{ [bearerAuth.name]: [] }];
 
 router.get('/', validateQuery(listQuerySchema), getAnnouncements);
 router.get('/:id', validateParams(idParamsSchema), getAnnouncementById);
-router.post('/', authenticate, validateBody(createAnnouncementSchema), createAnnouncement);
+router.post('/', authenticate, upload.single('image'), validateBody(createAnnouncementSchema), createAnnouncement);
 router.patch(
   '/:id',
   authenticate,
+  upload.single('image'),
   validateParams(idParamsSchema),
   validateBody(updateAnnouncementSchema),
   updateAnnouncement,

@@ -13,15 +13,11 @@ export type ListQuery = z.infer<typeof listQuerySchema>;
 export const createAnnouncementSchema = z.object({
   title: z.string().trim().min(5).max(50),
   description: z.string().trim().min(10),
-  price: z.number().positive(),
+  price: z.coerce.number().positive(),
   category: z.enum(Category), 
 });
 
-export const updateAnnouncementSchema = createAnnouncementSchema
-  .partial()
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'At least one field must be provided',
-  }).openapi({ minProperties: 1 });
+export const updateAnnouncementSchema = createAnnouncementSchema.partial();
 
 
 
@@ -33,7 +29,7 @@ export const announcementSchema = z.object({
   id: z.number(),
   title: z.string(),
   description: z.string(),
-  price: z.number(),
+  price: z.coerce.number().positive(),
   category: z.enum(Category),
   createdAt: z.string(),
   updatedAt: z.string(),
