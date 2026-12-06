@@ -2,7 +2,6 @@
 	"name": "noticeboard-api",
 	"version": "1.0.0",
 	"description": "",
-	"main": "index.js",
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"start": "node dist/index.js",
@@ -10,9 +9,9 @@
 		"prisma:migrate": "prisma migrate dev",
 		"prebuild": "prisma generate",
 		"test": "vitest",
-        "test:run": "vitest run",
-        "test:coverage": "vitest run --coverage",
-        "db:migrate:test": "tsx scripts/migrate-test.ts"
+		"test:run": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"db:migrate:test": "tsx scripts/migrate-test.ts"
 	},
 	"keywords": [],
 	"author": "Ilona Hil",
@@ -24,7 +23,6 @@
 		"@prisma/client": "^7.6.0",
 		"bcrypt": "^6.0.0",
 		"cloudinary": "^2.11.0",
-		"cookie-parser": "^1.4.7",
 		"cors": "^2.8.6",
 		"dotenv": "^17.4.0",
 		"express": "^5.2.1",
@@ -40,7 +38,6 @@
 	},
 	"devDependencies": {
 		"@types/bcrypt": "^6.0.0",
-		"@types/cookie-parser": "^1.4.10",
 		"@types/cors": "^2.8.19",
 		"@types/express": "^5.0.6",
 		"@types/jsonwebtoken": "^9.0.10",

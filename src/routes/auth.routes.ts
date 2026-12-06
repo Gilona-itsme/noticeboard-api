@@ -30,7 +30,7 @@ registry.registerPath({
   path: '/auth/register',
   tags: ['Auth'],
   summary: 'New user registration',
-  request: { body: { content: jsonContent(registerSchema) } },
+  request: { body: { required: true, content: jsonContent(registerSchema) } },
   responses: {
     201: { description: 'User created', content: jsonContent(authResponseSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
@@ -45,7 +45,7 @@ registry.registerPath({
   path: '/auth/login',
   tags: ['Auth'],
   summary: 'Login',
-  request: { body: { content: jsonContent(loginSchema) } },
+  request: { body: { required: true, content: jsonContent(loginSchema) } },
   responses: {
     200: { description: 'Successful login', content: jsonContent(authResponseSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },
@@ -60,7 +60,7 @@ registry.registerPath({
   path: '/auth/refresh',
   tags: ['Auth'],
   summary: 'Token rotation',
-  request: { body: { content: jsonContent(refreshSchema) } },
+  request: { body: { required: true, content: jsonContent(refreshSchema) } },
   responses: {
     200: { description: 'New token pair', content: jsonContent(tokensSchema) },
     400: { description: 'Validation error / invalid JSON', content: jsonContent(errorSchema) },

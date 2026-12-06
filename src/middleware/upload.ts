@@ -3,28 +3,23 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import createHttpError from 'http-errors';
 
-const allowedMimeTypes = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp",
-];
+const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 const storage = multer.diskStorage({
   destination: 'uploads/',
-  filename: (req, file, callback) => {
-            const filename = `${randomUUID()}_${file.originalname}`;
-            callback(null, filename);
-        },
+  filename: (_req, file, callback) => {
+    callback(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`);
+  },
 });
 
 export const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },         
-  fileFilter: (req, file, callback)=> {
-        if(!allowedMimeTypes.includes(file.mimetype)) {
-            return callback(createHttpError(400, "Allow only .jpg, .jpeg, .png and .webp types"))
-        }
-        callback(null, true);
+  limits: { fileSize: 5 * 1024 * 1024 }, 
+  fileFilter: (_req, file, callback) => {
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      callback(createHttpError(400, 'Only JPEG, PNG and WebP images are allowed'));
+      return;
     }
+    callback(null, true);
+  },
 });

@@ -6,6 +6,10 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const logger = pino({
   level: isTest ? 'silent' : (process.env.LOG_LEVEL ?? 'info'),
+  redact: {
+    paths: ['req.headers.authorization', 'req.headers.cookie'],
+    censor: '[REDACTED]',
+  },
   transport:
     isProd || isTest
       ? undefined

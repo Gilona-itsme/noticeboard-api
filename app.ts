@@ -7,8 +7,8 @@ import notFoundHandler from './src/middleware/notFoundHandler.ts';
 import authRoutes from './src/routes/auth.routes.ts';
 import announcementsRoutes from './src/routes/announcements.routes.ts';
 import { generateOpenApiDocument } from './src/openapi.ts';
-import logger, { httpLogger } from './src/logger.ts';
-import { corsMiddleware} from './src//middleware//cors.ts'
+import { httpLogger } from './src/logger.ts';
+import { corsMiddleware } from './src/middleware/cors.ts';
 
 const app = express();
 

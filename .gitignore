@@ -6,5 +6,6 @@ dist
 *.db
 *.db-journal
 !.env.example
+uploads/*
 !uploads/.gitkeep
 coverage
