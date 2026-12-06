@@ -11,7 +11,8 @@
 		"prebuild": "prisma generate",
 		"test": "vitest",
         "test:run": "vitest run",
-        "test:coverage": "vitest run --coverage"
+        "test:coverage": "vitest run --coverage",
+        "db:migrate:test": "tsx scripts/migrate-test.ts"
 	},
 	"keywords": [],
 	"author": "Ilona Hil",
