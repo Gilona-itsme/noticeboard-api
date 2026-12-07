@@ -13,20 +13,17 @@ import { corsMiddleware } from './src/middleware/cors.ts';
 const app = express();
 
 app.use(httpLogger);
-
-const openApiDocument = generateOpenApiDocument();
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
-
 app.use(helmet());
 app.use(corsMiddleware);
 app.use(express.json());
 
+const openApiDocument = generateOpenApiDocument();
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
 app.use('/auth', authRoutes);
 app.use('/announcements', announcementsRoutes);
-
 
 app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
-
